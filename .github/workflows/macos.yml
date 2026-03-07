@@ -1,0 +1,28 @@
+name: macOS build
+
+on:
+  push:
+    tags:
+      - "v*"
+
+jobs:
+  macos:
+    runs-on: macos-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: build
+        run: |
+          mkdir build
+          clang++ -O2 -std=c++17 src/cbctl.cpp -o build/cbctl
+
+      - name: archive
+        run: |
+          cd build
+          tar -czf cbctl-macos.tar.gz cbctl
+
+      - name: upload
+        uses: softprops/action-gh-release@v2
+        with:
+          files: build/cbctl-macos.tar.gz

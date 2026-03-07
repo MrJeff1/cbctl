@@ -1,0 +1,27 @@
+name: Windows build
+
+on:
+  push:
+    tags:
+      - "v*"
+
+jobs:
+  windows:
+    runs-on: windows-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: build
+        run: |
+          mkdir build
+          g++ -O2 -std=c++17 src/cbctl.cpp -o build/cbctl.exe
+
+      - name: archive
+        run: |
+          Compress-Archive build/cbctl.exe build/cbctl-windows.zip
+
+      - name: upload
+        uses: softprops/action-gh-release@v2
+        with:
+          files: build/cbctl-windows.zip

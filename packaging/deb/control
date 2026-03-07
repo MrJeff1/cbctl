@@ -1,0 +1,7 @@
+Package: cbctl
+Version: 1.0
+Section: utils
+Priority: optional
+Architecture: amd64
+Maintainer: Sheldi Pierre <psheldig@gmail.com>
+Description: Clipboard CLI utility

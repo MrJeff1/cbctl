@@ -1,0 +1,13 @@
+pkgname=cbctl
+pkgver=1.0
+pkgrel=1
+arch=('x86_64')
+license=('MIT')
+depends=('xclip')
+source=()
+build() {
+  g++ -O2 -std=c++17 src/cbctl.cpp -o cbctl
+}
+package() {
+  install -Dm755 cbctl "$pkgdir/usr/bin/cbctl"
+}

@@ -1,0 +1,53 @@
+name: Package bundles
+
+on:
+  push:
+    tags:
+      - "v*"
+
+jobs:
+  packages:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: install tools
+        run: |
+          sudo apt update
+          sudo apt install -y build-essential rpm dpkg-dev
+
+      - name: build binary
+        run: |
+          mkdir build
+          g++ -O2 -std=c++17 src/cbctl.cpp -o build/cbctl
+
+      - name: create deb
+        run: |
+          mkdir -p pkg/usr/bin
+          cp build/cbctl pkg/usr/bin/
+
+          mkdir -p pkg/DEBIAN
+          cp packaging/deb/control pkg/DEBIAN/
+
+          dpkg-deb --build pkg cbctl.deb
+
+      - name: create rpm
+        run: |
+          mkdir -p ~/rpmbuild/{BUILD,RPMS,SOURCES,SPECS,SRPMS}
+          cp build/cbctl ~/rpmbuild/SOURCES/
+          cp packaging/rpm/cbctl.spec ~/rpmbuild/SPECS/
+          rpmbuild -bb ~/rpmbuild/SPECS/cbctl.spec
+
+      - name: create arch pkg
+        run: |
+          cd packaging/arch
+          makepkg --nodeps --noconfirm
+
+      - name: upload packages
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            *.deb
+            ~/rpmbuild/RPMS/**/*.rpm
+            packaging/arch/*.pkg.tar.zst
